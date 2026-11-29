@@ -14,7 +14,7 @@ from collections import defaultdict
 from itertools import pairwise
 
 from gen_routes import BUILD, CACHE, ROOT, STOP, db2, download
-from instance_doors import NO_DOOR, zone_doors, zones_of
+from instance_doors import DUMP, NO_DOOR, parse_dump, zone_doors, zones_of
 
 try:
     from tools.forever_tools.fsio import publish
@@ -681,15 +681,16 @@ def entrances(triggers, instance_triggers, maps, assignments):
         continent = int(row["ContinentID"])
         if continent in MAPS:
             result[target] = {"name": instance["MapName_lang"], **location(continent, point(row))}
-    for target, door in zone_doors(assignments).items():
-        result[target] = {"name": maps[target]["MapName_lang"], **door}
+    for target, door in zone_doors(assignments, parse_dump(DUMP.read_text())).items():
+        if target in maps and target not in result:
+            result[target] = {"name": maps[target]["MapName_lang"], **door}
     unlisted = [
         f"{target} {row['MapName_lang']}"
         for target, row in sorted(maps.items())
         if row["InstanceType"] in ("1", "2") and target not in result and target not in NO_DOOR
     ]
     if unlisted:
-        raise SystemExit(f"instances with no door: add each to ZONE_DOORS or NO_DOOR in gen_transit.py: {unlisted}")
+        raise SystemExit(f"instances with no door: add each to NO_DOOR in instance_doors.py or redump tools/dungeon_doors_dump.lua: {unlisted}")
     doors = {}
     for target, door in sorted(result.items()):
         zones = zones_of(assignments, door)
