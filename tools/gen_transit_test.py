@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_transit import LIFT_GUARDS, hops, lift_guard_factions, location, taxis
+from gen_transit import LIFT_GUARDS, NO_DOOR, ZONE_DOORS, entrances, hops, lift_guard_factions, location, taxis
 
 
 class LiftGuardTest(unittest.TestCase):
@@ -91,3 +91,27 @@ class TaxiVisibilityTest(unittest.TestCase):
                 else:
                     self.assertEqual(generated, {})
                     self.assertEqual(connections, [])
+
+
+class EntranceCoverageTest(unittest.TestCase):
+    """Every dungeon or raid map is a door or a listed exception, so a new instance cannot drop out silently."""
+
+    ROW = {"MapName_lang": "New Dungeon", "InstanceType": "1", "CorpseMapID": "-1", "Corpse_0": "0", "Corpse_1": "0"}
+
+    def setUp(self):
+        zone = {"WMOGroupID": "0", "MapID": "0", "AreaID": "33", "Region_0": "-100", "Region_1": "0"}
+        zone.update({"Region_3": "0", "Region_4": "200"})
+        self.assignments = [{**zone, "UiMapID": str(ui)} for ui, _, _ in ZONE_DOORS.values()]
+        self.maps = {target: self.ROW for target in (*ZONE_DOORS, *NO_DOOR)}
+
+    def test_an_unlisted_instance_fails_generation(self):
+        with self.assertRaises(SystemExit) as caught:
+            entrances({}, {}, {**self.maps, 99999: self.ROW}, self.assignments)
+        self.assertIn("99999 New Dungeon", str(caught.exception))
+
+    def test_every_forever_dungeon_gets_a_door(self):
+        self.assertEqual(set(entrances({}, {}, self.maps, self.assignments)), set(ZONE_DOORS))
+
+
+if __name__ == "__main__":
+    unittest.main()

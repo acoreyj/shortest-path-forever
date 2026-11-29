@@ -34,6 +34,15 @@ local ZONES = {
 	[509] = 1451, -- Ruins of Ahn'Qiraj: Silithus
 	[531] = 1451, -- Ahn'Qiraj Temple: Silithus
 	[533] = 1423, -- Naxxramas: Eastern Plaguelands
+	[2959] = 1416, -- City of Dalaran: Alterac Mountains
+	[2970] = 1434, -- The Drowned City: Stranglethorn Vale
+	[2974] = 1447, -- Blackmaw Hold: Azshara
+	[2994] = 1445, -- Alcaz Prison: Dustwallow Marsh
+	[2998] = 1437, -- Excavation Site: Wetlands
+	[2999] = 1458, -- Ruins of Lordaeron: Tirisfal Glades' Undercity
+	[3001] = 1449, -- The Shaper's Terrace: Un'Goro Crater
+	[3039] = 2548, -- Krol'dok Stronghold
+	[3065] = 1455, -- The Hall of Thanes: Ironforge
 }
 local count = 0
 for instance, door in pairs(ns.Entrances) do
@@ -52,7 +61,7 @@ for instance, door in pairs(ns.Entrances) do
 	end
 	assert(reached, door.name .. "'s door is reached on the walking map")
 end
-assert(count == 26, "the classic dungeons and raids have doors")
+assert(count == 35, "the classic dungeons and raids and Forever's new dungeons have doors")
 -- A corpse-point door has no height; Naxxramas, with no corpse point, takes its AreaTrigger and its height.
 assert(not ns.Entrances[36].z and ns.Entrances[533].z, "only a trigger door has a height")
 

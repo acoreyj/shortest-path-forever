@@ -170,6 +170,45 @@ ns.Entrances = {
 	[509] = { name = "Ruins of Ahn'Qiraj", map = 1, x = -8114.46, y = 1526.37, zones = { 1451 } },
 	[531] = { name = "Ahn'Qiraj Temple", map = 1, x = -8111.72, y = 1526.79, zones = { 1451 } },
 	[533] = { name = "Naxxramas", map = 0, x = 3133.15, y = -3730.29, z = 138.659, zones = { 1422, 1423 } },
+	[2959] = {
+		name = "City of Dalaran",
+		map = 0,
+		x = 393.07,
+		y = 545.33,
+		zones = {
+			1416, 1421, 1424,
+		},
+	},
+	[2970] = { name = "The Drowned City", map = 0, x = -12351.41, y = 861.63, zones = { 1434 } },
+	[2974] = { name = "Blackmaw Hold", map = 1, x = 4219.09, y = -5234.42, zones = { 1447, 1452 } },
+	[2994] = { name = "Alcaz Prison", map = 1, x = -2526.83, y = -4928.25, zones = { 1413, 1445 } },
+	[2998] = { name = "Excavation Site: Wetlands", map = 0, x = -3696.93, y = -2366.31, zones = { 1437 } },
+	[2999] = {
+		name = "Ruins of Lordaeron",
+		map = 0,
+		x = 1804.97,
+		y = 177.65,
+		zones = {
+			1420, 1422, 1458,
+		},
+	},
+	[3001] = {
+		name = "The Shaper's Terrace",
+		map = 1,
+		x = -6117.13,
+		y = -1246.37,
+		zones = { 1441, 1444, 1446, 1449 },
+	},
+	[3039] = { name = "Krol'dok Stronghold", map = 0, x = -7672.7, y = -3710.42, zones = { 2548 } },
+	[3065] = {
+		name = "The Hall of Thanes",
+		map = 0,
+		x = -4821.96,
+		y = -932.59,
+		zones = {
+			1426, 1437, 1455,
+		},
+	},
 }
 
 -- Hops: same-map teleports landing within 30 yd on a walking continent (AreaTrigger source and
