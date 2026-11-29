@@ -188,7 +188,8 @@ env.ForeverCore = {
 	OpenSettingsPanel = coreNs.OpenSettingsPanel,
 }
 
-local refreshed, taxiRefreshed, policyChanged, tomtomRefreshed, guidelimeRefreshed, dugiRefreshed = 0, 0, 0, 0, 0, 0
+local refreshed, taxiRefreshed, policyChanged, tomtomRefreshed, guidelimeRefreshed, openxpRefreshed, dugiRefreshed =
+	0, 0, 0, 0, 0, 0, 0
 local nearbyTabRefreshed, zygorRefreshed = 0, 0
 local trackerRefreshed = 0
 local compassMoving = false
@@ -247,6 +248,9 @@ local ns = {
 	RefreshGuidelime = function()
 		guidelimeRefreshed = guidelimeRefreshed + 1
 	end,
+	RefreshOpenXP = function()
+		openxpRefreshed = openxpRefreshed + 1
+	end,
 	RefreshDugi = function()
 		dugiRefreshed = dugiRefreshed + 1
 	end,
@@ -278,6 +282,7 @@ local ns = {
 		trackerHeight = 200,
 		tomtomFollow = false,
 		tomtomArrow = false,
+		openxp = true,
 		-- Dugi is opt-in: its viewer has no published API.
 		dugi = false,
 		zygor = false,
@@ -468,6 +473,7 @@ local groups = {
 		"restedxpArrow",
 		"restedxpHideArrow",
 		"guidelime",
+		"openxp",
 		"dugi",
 		"zygor",
 		"avoidHighZones",
@@ -854,6 +860,10 @@ assert(Row("guidelime").setting.default == true, "Guidelime journeys are enabled
 assert(Row("guidelime").tooltip:find("Guidelime's arrow", 1, true), "the row says the guide arrow steps aside")
 Row("guidelime").setting.onChanged()
 assert(guidelimeRefreshed == 1, "the row follows its setting")
+assert(Row("openxp").setting.default == true, "OpenXP journeys are enabled by default")
+assert(Row("openxp").tooltip:find("arrow steps aside", 1, true), "the row says the guide arrow steps aside")
+Row("openxp").setting.onChanged()
+assert(openxpRefreshed == 1, "the OpenXP row follows its setting")
 assert(Row("dugi").setting.default == false, "Dugi journeys are opt-in")
 assert(Row("dugi").tooltip:find("Dugi", 1, true), "the row names the guide it follows")
 Row("dugi").setting.onChanged()

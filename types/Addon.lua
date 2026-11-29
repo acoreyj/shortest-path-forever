@@ -392,6 +392,7 @@
 ---@field restedxpHideArrow? boolean -- hide the guide arrow during Adventure Guide integration
 ---@field restedxpArrowMoved? integer -- set once the pre-mode hide-arrow choice moved into restedxpArrow
 ---@field guidelime? boolean -- follow Guidelime's current guide step (Guidelime.lua)
+---@field openxp? boolean -- follow OpenXP's current guide step (OpenXP.lua)
 ---@field dugi? boolean -- follow Dugi Guides' current guide step (Dugi.lua)
 ---@field zygor? boolean -- follow Zygor's current guide step without a TomTom bridge (Zygor.lua)
 ---@field tomtom? boolean -- answer third-party guides' TomTom waypoints with a journey while TomTom is absent

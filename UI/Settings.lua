@@ -137,6 +137,14 @@ ns.Init(function()
 		Settings.RegisterInitializer(page, Secure(Settings.CreateCheckboxInitializer)(setting, nil, tooltip))
 		settings[key] = setting
 	end
+	local function GuideResume(name, method)
+		Settings.RegisterInitializer(
+			page,
+			Secure(CreateSettingsButtonInitializer)(name, L["Resume guide"], function()
+				ns[method]()
+			end, nil, false)
+		)
+	end
 	local function Scale(key, name, tooltip, refresh, minimum, step, maximum)
 		local setting = Settings.RegisterAddOnSetting(
 			page,
@@ -315,8 +323,9 @@ ns.Init(function()
 			if not ns.db.journey then
 				ns.PlayerClear()
 			end
-			-- The guide follower only ticks while journeys are on; turning them back on starts it again.
+			-- The guide followers only tick while journeys are on; turning them back on starts them again.
 			ns.RefreshGuidelime()
+			ns.RefreshOpenXP()
 		end
 	)
 	local journeyKey = Settings.RegisterAddOnSetting(
@@ -519,6 +528,14 @@ ns.Init(function()
 		end
 	)
 	Checkbox(
+		"openxp",
+		L["Follow OpenXP guides"],
+		L["Plan journeys to OpenXP's step; its arrow steps aside."],
+		function()
+			ns.RefreshOpenXP()
+		end
+	)
+	Checkbox(
 		"dugi",
 		L["Follow Dugi guides"],
 		L["Plan journeys to Dugi's current guide step. Dugi keeps its own arrow."],
@@ -534,24 +551,10 @@ ns.Init(function()
 			ns.RefreshZygor()
 		end
 	)
-	Settings.RegisterInitializer(
-		page,
-		Secure(CreateSettingsButtonInitializer)(L["RestedXP guide"], L["Resume guide"], function()
-			ns.ResumeRestedXP()
-		end, nil, false)
-	)
-	Settings.RegisterInitializer(
-		page,
-		Secure(CreateSettingsButtonInitializer)(L["Guidelime"], L["Resume guide"], function()
-			ns.ResumeGuidelime()
-		end, nil, false)
-	)
-	Settings.RegisterInitializer(
-		page,
-		Secure(CreateSettingsButtonInitializer)(L["Dugi Guides"], L["Resume guide"], function()
-			ns.ResumeDugi()
-		end, nil, false)
-	)
+	GuideResume(L["RestedXP guide"], "ResumeRestedXP")
+	GuideResume(L["Guidelime"], "ResumeGuidelime")
+	GuideResume(L["OpenXP guide"], "ResumeOpenXP")
+	GuideResume(L["Dugi Guides"], "ResumeDugi")
 
 	Section(L["Route choices"])
 	Checkbox(
