@@ -355,6 +355,7 @@ load("Journey/JourneyGuidance.lua")
 load("Journey/FlightSync.lua")
 load("Journey/Journey.lua")
 load("Journey/AvoidTransport.lua")
+load("Journey/CompanionPins.lua")
 load("Journey/JourneyInput.lua")
 
 local map = {

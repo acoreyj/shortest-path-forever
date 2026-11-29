@@ -23,6 +23,7 @@ read_globals = {
 	"CurrentTitle",
 	"TomTomCrazyArrow",
 	"IsAltKeyDown",
+	"IsControlKeyDown",
 	"QuestMapFrame",
 	"QuestMapFrameOverrides",
 	"QUESTS_LABEL",

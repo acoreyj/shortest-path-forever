@@ -5,6 +5,7 @@ if ns.broken then
 	return
 end
 local L = ns.L
+local CompanionPins = ns.CompanionPins
 
 -- The keys a journey click can wait for, in the order the settings list them. Shift has always planned a journey;
 -- Alt is for players whose other addons take Shift, Questie's untrack among them.
@@ -678,31 +679,36 @@ function ns.QuestPinID(pin, map)
 end
 
 local function OnPinClick(map, action, button)
-	if
-		action ~= MapCanvasMixin.MouseAction.Click
-		or button ~= "LeftButton"
-		or not ns.JourneyKeyDown()
-		or ChatBoxOpen()
-		or JourneysOff()
-	then
+	if action ~= MapCanvasMixin.MouseAction.Click or button ~= "LeftButton" then
+		return false
+	end
+	local useJourneyKey = ns.JourneyKeyDown()
+	local routeDungeon = CompanionPins.ShiftRouteModifier()
+	if (not useJourneyKey and not routeDungeon) or ChatBoxOpen() or JourneysOff() then
 		return false
 	end
 	-- MapCanvas calls these handlers before POIButton.OnClick. Canvas click handlers do not run over pins.
-	for _, focus in ipairs(GetMouseFoci()) do
-		local pin = focus
+	for _, pin in ipairs(GetMouseFoci()) do
 		---@cast pin SPFQuestPin
-		local questID = ns.QuestPinID(pin, map)
+		local questID = useJourneyKey and ns.QuestPinID(pin, map)
 		if questID then
 			PlanQuest(questID, map:GetMapID(), pin:GetStyle() == POIButtonUtil.Style.Waypoint)
 			return true
 		end
 		---@cast pin SPFFlightPin
-		if pin.pinTemplate and pin.pinTemplate ~= "QuestPinTemplate" and pin.GetMap and pin:GetMap() == map then
+		local template = pin.pinTemplate
+		if
+			template
+			and template ~= "QuestPinTemplate"
+			and (useJourneyKey or template == "DungeonEntrancePinTemplate")
+			and pin.GetMap
+			and pin:GetMap() == map
+		then
 			local x, y
 			if pin.GetGlobalPosition then
 				x, y = pin:GetGlobalPosition()
 			end
-			if JourneyToPin(map:GetMapID(), pin.poiInfo, pin.pinTemplate == "FlightPointPinTemplate", x, y) then
+			if JourneyToPin(map:GetMapID(), pin.poiInfo, template == "FlightPointPinTemplate", x, y) then
 				return true
 			end
 		end
@@ -824,13 +830,6 @@ local function Binding(name, onClick)
 	button:SetScript("OnClick", onClick)
 end
 
--- Yards from a Questie icon to the spawn it marks. Questie keeps a spawn's spot to a hundredth of a percent of its zone
--- map, a yard or less. Data/Heights.lua lists only spawns with another floor near them, so a wider reach would hand an
--- unlisted spawn a listed neighbour's floor: at 25 yd 0.7% of single-floor spawns ended on the wrong one, at 8 yd two
--- in 61,641. A zoomed-out icon standing for a group of spawns, at the group's centre, may find none and keeps the
--- cheapest surface.
-local QUESTIE_ICON_REACH = 8
-
 -- The spot of the Questie map icon under the cursor: its zone map and the spawn's place on it. Questie draws each
 -- world map icon as a QuestieFrame button holding them (Questie/Questie Modules/Map/QuestieMap.lua, DrawWorldIcon:
 -- x and y in percent, UiMapID, miniMapIcon false). Read only, never written.
@@ -891,7 +890,7 @@ ns.Init(function()
 		end
 		local point = ns.WorldPoint(iconMap, iconX, iconY)
 		if point and point.z == nil then
-			point.z = ns.SpawnHeight(point.map, point.x, point.y, QUESTIE_ICON_REACH)
+			point.z = ns.SpawnHeight(point.map, point.x, point.y, CompanionPins.SPAWN_REACH)
 		end
 		if point and OnZone(ns.InstanceEntrance(point)) then
 			ns.PlayerPicked()
@@ -945,6 +944,7 @@ ns.Init(function()
 	end
 	WorldMapFrame:AddCanvasClickHandler(OnCanvasClick, CANVAS_CLICK_PRIORITY)
 	WorldMapFrame:AddGlobalPinMouseActionHandler(OnPinClick)
+	CompanionPins.Install(OnZone, ChatBoxOpen)
 	ns.Canvas.OnClick(OnOwnPinClick)
 	-- The stock handler still pings the spot, which marks where the journey goes for your group too.
 	Minimap:HookScript("OnMouseUp", OnMinimapClick)

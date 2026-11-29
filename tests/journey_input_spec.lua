@@ -99,12 +99,17 @@ local ns = {
 }
 local env = setmetatable({
 	CreateFrame = function()
+		local listensForRelease = false
 		return {
-			RegisterEvent = function() end,
+			RegisterEvent = function(_, event)
+				if event == "GLOBAL_MOUSE_UP" then
+					listensForRelease = true
+				end
+			end,
 			SetSize = function() end,
 			Hide = function() end,
 			SetScript = function(_, event, fn)
-				if event == "OnEvent" then
+				if event == "OnEvent" and not listensForRelease then
 					mouseEvent = fn
 				end
 			end,
@@ -115,6 +120,9 @@ local env = setmetatable({
 	end,
 	IsAltKeyDown = function()
 		return alt
+	end,
+	IsControlKeyDown = function()
+		return false
 	end,
 	WorldMapFrame = {
 		IsShown = function()
@@ -193,6 +201,7 @@ local env = setmetatable({
 	end,
 }, { __index = _G })
 setfenv(assert(loadfile("UI/OpenMap.lua")), env)("ShortestPathForever", ns)
+setfenv(assert(loadfile("Journey/CompanionPins.lua")), env)("ShortestPathForever", ns)
 local chunk = assert(loadfile("Journey/JourneyInput.lua"))
 setfenv(chunk, env)("ShortestPathForever", ns)
 assert(handler(map, 3, "LeftButton"), "Shift-clicking a flight-master pin must start a journey")

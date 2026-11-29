@@ -109,6 +109,7 @@ Journey\JourneyGuidance.lua
 Journey\FlightSync.lua
 Journey\Journey.lua
 Journey\AvoidTransport.lua
+Journey\CompanionPins.lua
 Journey\JourneyInput.lua
 Journey\Follow.lua
 Journey\Corpse.lua

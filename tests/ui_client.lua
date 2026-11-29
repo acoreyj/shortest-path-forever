@@ -766,6 +766,12 @@ end
 _G.IsShiftKeyDown = function()
 	return shiftDown
 end
+_G.IsControlKeyDown = function()
+	return false
+end
+_G.IsAltKeyDown = function()
+	return false
+end
 -- Any modifier, for the map pin's Ends menu; separate from shift so a caller can tell the two apart.
 local modifierDown = false
 _G.IsModifierKeyDown = function()
