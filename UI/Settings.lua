@@ -534,24 +534,24 @@ ns.Init(function()
 			ns.RefreshZygor()
 		end
 	)
-	Settings.RegisterInitializer(
-		page,
-		Secure(CreateSettingsButtonInitializer)(L["RestedXP guide"], L["Resume guide"], function()
-			ns.ResumeRestedXP()
-		end, nil, false)
+	Checkbox(
+		"mountbound",
+		L["Follow Mountbound guides"],
+		L["Plan journeys to Mountbound's current guide step."],
+		ns.RefreshMountbound
 	)
-	Settings.RegisterInitializer(
-		page,
-		Secure(CreateSettingsButtonInitializer)(L["Guidelime"], L["Resume guide"], function()
-			ns.ResumeGuidelime()
-		end, nil, false)
-	)
-	Settings.RegisterInitializer(
-		page,
-		Secure(CreateSettingsButtonInitializer)(L["Dugi Guides"], L["Resume guide"], function()
-			ns.ResumeDugi()
-		end, nil, false)
-	)
+	local function ResumeButton(label, resume)
+		Settings.RegisterInitializer(
+			page,
+			Secure(CreateSettingsButtonInitializer)(label, L["Resume guide"], function()
+				resume()
+			end, nil, false)
+		)
+	end
+	ResumeButton(L["Mountbound"], ns.ResumeMountbound)
+	ResumeButton(L["RestedXP guide"], ns.ResumeRestedXP)
+	ResumeButton(L["Guidelime"], ns.ResumeGuidelime)
+	ResumeButton(L["Dugi Guides"], ns.ResumeDugi)
 
 	Section(L["Route choices"])
 	Checkbox(
