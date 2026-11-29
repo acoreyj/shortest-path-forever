@@ -678,3 +678,6 @@ L["Flight detour allowance"] = "비행 우회 허용 시간" -- mt
 L["How much extra time you are willing to spend to take a flight instead of walking."] =
 	"걸어가는 대신 비행편을 이용하기 위해 추가로 쓸 수 있는 시간입니다." -- mt
 L["%d min"] = "%d분" -- mt
+L["Keep original map icons when routing"] = "경로 안내 중 기존 지도 아이콘 유지" -- mt
+L["Put the journey's destination pin behind the original world map icon."] =
+	"여정의 목적지 표시를 기존 세계 지도 아이콘 뒤에 둡니다." -- mt

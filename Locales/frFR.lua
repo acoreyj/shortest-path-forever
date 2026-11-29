@@ -672,3 +672,6 @@ L["Flight detour allowance"] = "Marge de détour en vol" -- mt
 L["How much extra time you are willing to spend to take a flight instead of walking."] =
 	"Le temps supplémentaire que vous êtes prêt à consacrer à un vol plutôt qu’à un trajet à pied." -- mt
 L["%d min"] = "%d min" -- mt
+L["Keep original map icons when routing"] = "Garder les icônes d'origine de la carte pendant l'itinéraire" -- mt
+L["Put the journey's destination pin behind the original world map icon."] =
+	"Place le repère de destination du trajet derrière l'icône d'origine de la carte du monde." -- mt

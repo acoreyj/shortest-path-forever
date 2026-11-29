@@ -709,3 +709,7 @@ L["Flight detour allowance"] = "Допустимый крюк на перелё�
 L["How much extra time you are willing to spend to take a flight instead of walking."] =
 	"Сколько дополнительного времени вы готовы потратить на перелёт вместо пешего пути." -- mt
 L["%d min"] = "%d мин" -- mt
+L["Keep original map icons when routing"] =
+	"Сохранять исходные значки карты при прокладке маршрута" -- mt
+L["Put the journey's destination pin behind the original world map icon."] =
+	"Помещает метку назначения маршрута под исходный значок на карте мира." -- mt

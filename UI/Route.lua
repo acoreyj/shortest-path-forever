@@ -516,11 +516,16 @@ function Layer:RefreshStops()
 		return
 	end
 	local first, marks = stopIndex or 1, {}
+	local behindIcon = ns.db.keepOriginalMapIcons == true
 	self.mirroredWaypoint = ns.CompanionMaps.OpenWaypointMarksStop(stops and stops[first] or goal)
 	for _, index in ipairs(stops and ns.StopsToMark() or { 1 }) do
 		local point = stops and stops[index] or goal
 		local x, y = MapPosition(point, mapID)
-		if not (point.stop or point).unmarked and OnMap(x, y) and (index ~= first or not self.mirroredWaypoint) then
+		if
+			not (point.stop or point).unmarked
+			and OnMap(x, y)
+			and (behindIcon or index ~= first or not self.mirroredWaypoint)
+		then
 			marks[#marks + 1] = {
 				x = x,
 				y = y,
@@ -544,6 +549,7 @@ function Layer:RefreshStops()
 			first,
 			stops and #stops or 0,
 			ns.DestinationPinScale(),
+			behindIcon and "behind" or "normal",
 		}
 	for _, group in ipairs(groups) do
 		for _, mark in ipairs(group) do
@@ -571,29 +577,13 @@ function Layer:RefreshStops()
 	self.stopMarks = {}
 	for _, group in ipairs(groups) do
 		local x, y, numbers, labels, details, ground = 0, 0, {}, {}, {}, {}
-		local quests, questSeen = {}, {}
 		for i, mark in ipairs(group) do
 			x, y, numbers[i], labels[i] = x + mark.x, y + mark.y, mark.index, mark.label
 			-- Details stay with the stop that has them, so the tooltip can keep each stop's own lines together.
 			details[i] = mark.details or {}
 			ground[i] = mark.ground or false
-			for _, questID in ipairs(mark.quests or {}) do
-				if not questSeen[questID] then
-					questSeen[questID] = true
-					quests[#quests + 1] = questID
-				end
-			end
 		end
-		-- A hand-in only counts after every objective quest the pin's stops name.
-		for _, mark in ipairs(group) do
-			for _, questID in ipairs(mark.handins or {}) do
-				if not questSeen[questID] then
-					questSeen[questID] = true
-					quests[#quests + 1] = questID
-				end
-			end
-		end
-		local lead = group[1]
+		local quests, lead = ns.GroupQuests(group), group[1]
 		-- A shared button stands for several places, so only a stop on its own wears its badge.
 		local look = #group == 1 and lead.look or nil
 		local later, numbered = lead.index ~= first, numbers
@@ -602,8 +592,11 @@ function Layer:RefreshStops()
 		else
 			x, y, numbered = lead.x, lead.y, stops and numbers
 		end
-		local pin = goalPins:Acquire(x, y, numbered, stops and #stops, labels, later, look, details, ground, quests)
-		self.stopMarks[#self.stopMarks + 1] = { x = x, y = y, radius = pin:GetWidth() / 2 }
+		local pin =
+			goalPins:Acquire(x, y, numbered, stops and #stops, labels, later, look, details, ground, quests, behindIcon)
+		if not behindIcon then
+			self.stopMarks[#self.stopMarks + 1] = { x = x, y = y, radius = pin:GetWidth() / 2 }
+		end
 	end
 	for pin in linePins:EnumerateActive() do
 		---@cast pin SPFRoutePin
@@ -859,8 +852,8 @@ local function RefreshShownMap()
 		provider:RefreshAllData()
 	end
 end
--- Rebuild the pins at the new size without replanning.
-ns.RefreshDestinationPinSize = RefreshShownMap
+-- Settings can change the visible pins without replanning.
+ns.RefreshJourneyMapIcons = RefreshShownMap
 
 ---@param destination SPFPoint?
 ---@param route SPFPlan?
@@ -934,6 +927,9 @@ ns.Init(function()
 	ns.OpenMapAddon.WatchPinOwner(RefreshShownMap)
 	MapCanvas.Watch(WorldMapFrame, function(_, what)
 		if what == "show" or what == "map" or what == "thaw" then
+			if ns.db.keepOriginalMapIcons then
+				ns.RedrawGuideMarker()
+			end
 			provider:RefreshAllData()
 		elseif what == "scale" then
 			provider:OnCanvasScaleChanged()

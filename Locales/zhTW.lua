@@ -654,3 +654,6 @@ L["Flight detour allowance"] = "飛行繞路時間" -- mt
 L["How much extra time you are willing to spend to take a flight instead of walking."] =
 	"選擇搭乘飛行路線而非步行時，你願意多花的時間。" -- mt
 L["%d min"] = "%d分鐘" -- mt
+L["Keep original map icons when routing"] = "規劃路線時保留原有地圖圖示" -- mt
+L["Put the journey's destination pin behind the original world map icon."] =
+	"將旅程的目的地標記置於原有世界地圖圖示之後。" -- mt
