@@ -121,6 +121,8 @@ ns.Init(function()
 			sections.Register(page, name)
 		end
 	end
+	local openxpAPI = type(OpenXP) == "table" and OpenXP.API
+	local openxpAvailable = type(openxpAPI) == "table" and type(openxpAPI.GetStep) == "function"
 	local function Checkbox(key, name, tooltip, onChanged)
 		local setting = Settings.RegisterAddOnSetting(
 			page,
@@ -527,14 +529,11 @@ ns.Init(function()
 			ns.RefreshGuidelime()
 		end
 	)
-	Checkbox(
-		"openxp",
-		L["Follow OpenXP guides"],
-		L["Plan journeys to OpenXP's step; its arrow steps aside."],
-		function()
+	if openxpAvailable then
+		Checkbox("openxp", L["Follow OpenXP guides"], L["Plan OpenXP journeys; its arrow stays down."], function()
 			ns.RefreshOpenXP()
-		end
-	)
+		end)
+	end
 	Checkbox(
 		"dugi",
 		L["Follow Dugi guides"],
@@ -553,7 +552,9 @@ ns.Init(function()
 	)
 	GuideResume(L["RestedXP guide"], "ResumeRestedXP")
 	GuideResume(L["Guidelime"], "ResumeGuidelime")
-	GuideResume(L["OpenXP guide"], "ResumeOpenXP")
+	if openxpAvailable then
+		GuideResume(L["OpenXP guide"], "ResumeOpenXP")
+	end
 	GuideResume(L["Dugi Guides"], "ResumeDugi")
 
 	Section(L["Route choices"])

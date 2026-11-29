@@ -416,6 +416,7 @@ ns.ClearAvoidedTransport = function()
 	avoided = {}
 end
 
+env.OpenXP = { API = { GetStep = function() end } }
 setfenv(assert(loadfile("UI/Settings.lua")), env)("ShortestPathForever", ns)
 assert(type(ns.SettingsMapMarks.Register) == "function", "the Map marks page is its own module")
 
@@ -861,7 +862,7 @@ assert(Row("guidelime").tooltip:find("Guidelime's arrow", 1, true), "the row say
 Row("guidelime").setting.onChanged()
 assert(guidelimeRefreshed == 1, "the row follows its setting")
 assert(Row("openxp").setting.default == true, "OpenXP journeys are enabled by default")
-assert(Row("openxp").tooltip:find("arrow steps aside", 1, true), "the row says the guide arrow steps aside")
+assert(Row("openxp").tooltip:find("arrow stays down", 1, true), "the row says the guide arrow stays down")
 Row("openxp").setting.onChanged()
 assert(openxpRefreshed == 1, "the OpenXP row follows its setting")
 assert(Row("dugi").setting.default == false, "Dugi journeys are opt-in")

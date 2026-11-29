@@ -123,7 +123,8 @@ setfenv(assert(loadfile("UI/Tracker.lua")), env)("ShortestPathForever", ns)
 t.setCombat(false)
 t.drain()
 assert(module.trackerMenu and not module.AddHeaderMenuEntries)
-env.GuidelimeArrow, env.OpenXP, env.DugisGuideViewer = {}, { API = {} }, { DugisArrow = {} }
+env.GuidelimeArrow, env.DugisGuideViewer = {}, { DugisArrow = {} }
+env.OpenXP = { API = { GetStep = function() end } }
 local function menu(id)
 	if id then
 		module:OnBlockHeaderClick(

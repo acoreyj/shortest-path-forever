@@ -90,7 +90,7 @@ local function TrackerMenu(target, menu)
 			end)
 		end
 		local openxp = OpenXP
-		if type(openxp) == "table" and type(openxp.API) == "table" then
+		if type(openxp) == "table" and type(openxp.API) == "table" and type(openxp.API.GetStep) == "function" then
 			menu:Action(L["Resume OpenXP guide"], function()
 				return ns.ResumeOpenXP(), L["That guide has no step to follow."]
 			end)
