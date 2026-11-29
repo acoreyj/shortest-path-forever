@@ -5,7 +5,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_transit import LIFT_GUARDS, NO_DOOR, ZONE_DOORS, entrances, hops, lift_guard_factions, location, taxis
+from gen_transit import LIFT_GUARDS, entrances, hops, lift_guard_factions, location, taxis
+from instance_doors import NO_DOOR, ZONE_DOORS, zone_doors
 
 
 class LiftGuardTest(unittest.TestCase):
@@ -111,6 +112,12 @@ class EntranceCoverageTest(unittest.TestCase):
 
     def test_every_forever_dungeon_gets_a_door(self):
         self.assertEqual(set(entrances({}, {}, self.maps, self.assignments)), set(ZONE_DOORS))
+
+    def test_a_zone_fraction_is_world_yards_north_then_west(self):
+        # Box x -100..0 (north is 0), y 0..200 (west is 200): 0.085 across is 17 yards east of the west edge, and
+        # 0.593 down is 59.3 yards south of the north edge.
+        door = zone_doors(self.assignments)[2959]
+        self.assertEqual((door["x"], door["y"]), (-59.3, 183.0))
 
 
 if __name__ == "__main__":
