@@ -37,6 +37,10 @@ env.C_Timer = {
 	end,
 }
 ns.db.openxp = true
+-- The Resume guide actions are how a follower knows another guide owns a step; load its counterpart here.
+ns.ResumeRestedXP = function()
+	return false
+end
 
 -- Quest names the guide does not write into its code come from the client, as Shortest Path's own stops do.
 env.C_QuestLog = {
@@ -161,7 +165,7 @@ step = {
 tick()
 assert(navigations == 1 and API.CurrentStop("OpenXP") == 1, "a target that moves plans once")
 
--- Combat defers the next step; OpenXP's arrow comes back while the journey waits.
+-- Combat waits: no step is read and the current journey stays until combat ends.
 step = {
 	map = 1,
 	x = 64,
@@ -173,29 +177,26 @@ step = {
 combat = true
 tick()
 assert(navigations == 1, "combat defers planning")
-assert(not hidden, "the guide arrow stays available while combat defers")
+assert(API.CurrentStop("OpenXP") == 1, "the current journey stays through combat")
+assert(hidden, "the current journey keeps the guide arrow down")
 combat = false
 watcher:OnEvent("PLAYER_REGEN_ENABLED")
 driver.path.settle()
 assert(navigations == 2 and API.CurrentStop("OpenXP") == 1, "combat end uses the latest step")
 assert(hidden, "the step's journey takes the guide arrow down again")
 
--- A target that changes during combat cancels the stale journey; if it moves back to the original spot before combat
--- ends, ending combat must still restart the journey rather than treating the cancelled target as unchanged.
+-- A step that moves during combat is picked up once when combat ends, not read on every tick.
 step = { map = 1, x = 66, y = 44, title = "Moved target", quests = {}, step = 6 }
 combat = true
 tick()
-assert(not API.CurrentStop("OpenXP"), "a target change during combat cancels the old journey")
-step = { map = 1, x = 64, y = 46, title = "Combat target", quests = {}, step = 5 }
+assert(navigations == 2 and API.CurrentStop("OpenXP") == 1, "a target change during combat waits")
+step = { map = 1, x = 68, y = 42, title = "Latest target", quests = {}, step = 7 }
 tick()
-assert(
-	not API.CurrentStop("OpenXP"),
-	"returning to the pre-combat target before combat ends leaves the old journey cancelled"
-)
+assert(navigations == 2, "later combat ticks plan nothing")
 combat = false
 watcher:OnEvent("PLAYER_REGEN_ENABLED")
 driver.path.settle()
-assert(API.CurrentStop("OpenXP") == 1, "ending combat restarts the cancelled journey")
+assert(navigations == 3 and API.CurrentStop("OpenXP") == 1, "ending combat plans the latest step")
 
 -- A manual destination survives the guide advancing; *Resume guide* hands the step back.
 local manual = { map = 1, x = 300, y = 200, title = "Player destination" }

@@ -8,11 +8,21 @@ local API = ShortestPathForever.API
 local OWNER = "OpenXP"
 
 -- OpenXP 2.0 publishes OpenXP.API (Core/API.lua there): the step its arrow leads to, the step's live quest goals, and
--- a hold that keeps OpenXP's own arrow down. The API has no change callback, so a slow ticker reads it, which also
--- notices OpenXP loading after login. Nothing of OpenXP's tables is written; the arrow hold is its published call.
+-- a hold that keeps OpenXP's own arrow down. That API has no change callback, so a slow ticker is the only way to
+-- notice a new step, including one set before the ticker starts after login. Nothing of OpenXP's tables is written;
+-- the arrow hold is its published call.
 local TICK = 0.5
--- A higher-ranked guide keeps its journey when it is the one leading.
-local LEADS = { RestedXP = true, AdventureGuideForever = true, Guidelime = true }
+
+-- A guide owner is one with a Resume action of its own; Adventure Guide is the integrated frontend without one. This
+-- follows the same list as the Resume guide actions, so a new guide does not need an edit here.
+---@param owner string?
+---@return boolean
+local function Leads(owner)
+	if type(owner) ~= "string" or owner == OWNER then
+		return false
+	end
+	return owner == "AdventureGuideForever" or type(ns["Resume" .. owner]) == "function"
+end
 
 -- The last target's rounded map and position, so jitter inside the tolerance plans nothing again.
 ---@type integer?
@@ -125,15 +135,30 @@ local function Available()
 	return type(api) == "table" and type(api.GetStep) == "function"
 end
 
+-- Searches wait until combat ends; a guide step read during combat would only replan what the current route already
+-- covers. Register the event once, then the ticker does nothing until PLAYER_REGEN_ENABLED runs Sync.
+local function WaitForCombat()
+	if not InCombatLockdown() then
+		return false
+	end
+	if not watcher:IsEventRegistered("PLAYER_REGEN_ENABLED") then
+		watcher:RegisterEvent("PLAYER_REGEN_ENABLED")
+	end
+	return true
+end
+
 local function Sync()
 	if not (ns.db and ns.db.openxp and ns.db.journey) or not Available() then
 		Clear()
 		return
 	end
-	-- RestedXP's step, Adventure Guide's journey and Guidelime's step lead when one is running: following a second
-	-- guide back and forth would replan the same route on every step. *Resume guide* takes OpenXP back at any time.
+	if WaitForCombat() then
+		return
+	end
+	-- Another guide's step leads when one is running: following a second guide back and forth would replan the same
+	-- route on every step. *Resume guide* takes OpenXP back at any time.
 	local owner = ns.JourneyOwner()
-	if owner and owner ~= OWNER and LEADS[owner] then
+	if owner and Leads(owner) then
 		ForgetTarget()
 		HoldArrow()
 		return
@@ -166,15 +191,6 @@ local function Sync()
 	end
 	local kMap, kX, kY = map, Tenth(x), Tenth(y)
 	local samePlace = kMap == targetMap and kX == targetX and kY == targetY
-	if InCombatLockdown() then
-		if not samePlace then
-			API.Cancel(OWNER)
-			ForgetTarget()
-			RestoreArrow()
-		end
-		watcher:RegisterEvent("PLAYER_REGEN_ENABLED")
-		return
-	end
 	local title = Title(step.title)
 	local quests, actions, questKey = StepQuests(step)
 	if not samePlace then
@@ -222,11 +238,19 @@ local function Stop()
 	end
 end
 
+local function Tick()
+	if InCombatLockdown() then
+		WaitForCombat()
+	else
+		Sync()
+	end
+end
+
 local function Start()
 	if ticker or not (C_Timer and type(C_Timer.NewTicker) == "function") then
 		return
 	end
-	ticker = C_Timer.NewTicker(TICK, Sync)
+	ticker = C_Timer.NewTicker(TICK, Tick)
 end
 
 -- Let the player hand control back after pausing a guide, without waiting for its next step.
@@ -262,7 +286,7 @@ hooksecurefunc(ns, "ArrowLeadChanged", function()
 		return
 	end
 	local owner = ns.JourneyOwner()
-	if owner == OWNER or (owner and LEADS[owner]) then
+	if owner == OWNER or (owner and Leads(owner)) then
 		HoldArrow()
 	else
 		RestoreArrow()
